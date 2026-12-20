@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Anoa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #fce7f3;
+      color: #1f2937;
+      overflow: hidden;
+    }
+
+    .floaters {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floater {
+      position: absolute;
+      bottom: -40px;
+      font-size: 24px;
+      opacity: 0.55;
+      animation: rise linear infinite;
+    }
+
+    @keyframes rise {
+      to {
+        transform: translateY(-115vh) rotate(25deg);
+      }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.40), rgba(255, 255, 255, 0.40)),
+        url("https://i.postimg.cc/FFyvnX0V/tom-andagnela.jpg") center / 100% 100% no-repeat;
+      background-color: #ffffff;
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(124, 58, 237, 0.14);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #9d174d;
+      background: rgba(252, 231, 243, 0.94);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .emoji-hero {
+      font-size: 56px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 24px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.55;
+      color: #1f2937;
+      margin-bottom: 24px;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      background: rgba(255, 255, 255, 0.95);
+      margin-bottom: 14px;
+      font-size: 16px;
+      text-align: center;
+      color: #1f2937;
+    }
+
+    .gate-error {
+      color: #be123c;
+      margin-top: 12px;
+      margin-bottom: 0;
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    .actions {
+      position: relative;
+      min-height: 110px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.04);
+    }
+
+    .btn-primary {
+      background: #ec4899;
+      color: #fff;
+    }
+
+    .btn-yes {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .btn-no {
+      background: rgba(229, 231, 235, 0.95);
+      color: #374151;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="nudgehost.com/8a7rvbex" loop preload="auto"></audio>
+
+  <div id="floaters" class="floaters" aria-hidden="true"></div>
+
+  <section id="gateScreen" class="card">
+    <span class="badge">Private link</span>
+    <div class="emoji-hero">🔐</div>
+    <h1>Enter your one-time code</h1>
+    <p>Type the passcode I sent you to open this message.</p>
+    <input
+      id="codeInput"
+      class="code-input"
+      type="text"
+      placeholder="Enter one-time code"
+      autocomplete="off"
+    />
+    <button id="unlockBtn" class="btn-primary" type="button">Unlock</button>
+    <p id="gateError" class="gate-error"></p>
+  </section>
+
+  <main id="mainCard" class="card hidden">
+    <span id="badge" class="badge"></span>
+    <div id="emoji" class="emoji-hero"></div>
+    <h1 id="title"></h1>
+    <p id="text"></p>
+
+    <div id="actions" class="actions">
+      <button id="primaryBtn" class="btn-primary" type="button"></button>
+      <button id="yesBtn" class="btn-yes hidden" type="button">Talk sometime</button>
+      <button id="noBtn" class="btn-no hidden" type="button">No</button>
+    </div>
+  </main>
+
+  <script>
+    const ONE_TIME_CODE = "nolan";
+    const USED_STORAGE_KEY = "anoa_one_time_code_used_v1";
+
+    const steps = [
+      {
+        badge: "Message for Anoa..",
+        emoji: "😕",
+        title: "Hi Anoa, I made this for you.",
+        text: "recorded reaction if you can please( you dont have to smile)",
+        primaryText: "Keep reading"
+      },
+      {
+        badge: "Sigh",
+        emoji: "💭",
+        title: "I just wanted to own my part",
+        text: "I dont even know where to start  but I hate that some of my actions left things feeling weird between us. I had so much to say last time actually but i didnt approach the right way.",
+        primaryText: "One last thing"
+      },
+      {
+        badge: "Whenever you're ready",
+        emoji: "🌸",
+        title: "Can we talk sometime?",
+        text: "You mean alot to me Anoa probably more than you may think.I get you no longer care about me and the growing resentment is becoming more palpable too, but i still care about you.",
+        primaryText: "Okay"
+      }
+    ];
+
+    const finalState = {
+      emoji: "❤️",
+      title: "okay",
+      text: "I dont want to put pressure so ill wait, i miss talking to you too so you're ready to talk, I'd really like to have a conversation with you Thank you- A."
+    };
+
+    const floatingEmojis = ["🌸", "🤍", "🫶", "✨", "🌷"];
+
+    let currentStep = 0;
+
+    const gateScreen = document.getElementById("gateScreen");
+    const mainCard = document.getElementById("mainCard");
+    const codeInput = document.getElementById("codeInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const gateError = document.getElementById("gateError");
+
+    const badgeEl = document.getElementById("badge");
+    const emojiEl = document.getElementById("emoji");
+    const titleEl = document.getElementById("title");
+    const textEl = document.getElementById("text");
+    const primaryBtn = document.getElementById("primaryBtn");
+    const actionsEl = document.getElementById("actions");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const floatersEl = document.getElementById("floaters");
+    const bgMusic = document.getElementById("bgMusic");
+    let musicStarted = false;
+
+    function startBackgroundMusic() {
+      if (!bgMusic || musicStarted) return;
+      bgMusic.volume = 0.35;
+      bgMusic.play().then(() => {
+        musicStarted = true;
+      }).catch(() => {});
+    }
+
+    function unlockExperience() {
+      if (!codeInput || !gateError) return;
+
+      if (localStorage.getItem(USED_STORAGE_KEY) === "true") {
+        gateError.textContent = "This one-time code has already been used.";
+        return;
+      }
+
+      const enteredCode = codeInput.value.trim();
+      if (enteredCode !== ONE_TIME_CODE) {
+        gateError.textContent = "That code doesn't match. Check the code I sent you.";
+        return;
+      }
+
+      localStorage.setItem(USED_STORAGE_KEY, "true");
+      gateError.textContent = "";
+      gateScreen?.classList.add("hidden");
+      mainCard?.classList.remove("hidden");
+      startBackgroundMusic();
+    }
+
+    function renderStep() {
+      const step = steps[currentStep];
+      badgeEl.textContent = step.badge;
+      emojiEl.textContent = step.emoji;
+      titleEl.textContent = step.title;
+      textEl.textContent = step.text;
+      primaryBtn.textContent = step.primaryText;
+    }
+
+    function showChoice() {
+      primaryBtn.classList.add("hidden");
+      yesBtn.classList.remove("hidden");
+      noBtn.classList.remove("hidden");
+      titleEl.textContent = "Whenever you feel ready...";
+      textEl.textContent = "Do you want to talk things through sometime, or take a little more space first?";
+    }
+
+    function moveNoButton() {
+      const maxX = Math.max(0, actionsEl.clientWidth - noBtn.offsetWidth);
+      const maxY = Math.max(0, actionsEl.clientHeight - noBtn.offsetHeight);
+      const randomX = Math.floor(Math.random() * (maxX + 1));
+      const randomY = Math.floor(Math.random() * (maxY + 1));
+
+      noBtn.style.position = "absolute";
+      noBtn.style.left = `${randomX}px`;
+      noBtn.style.top = `${randomY}px`;
+    }
+
+    unlockBtn?.addEventListener("click", unlockExperience);
+    codeInput?.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        unlockExperience();
+      }
+    });
+
+    primaryBtn?.addEventListener("click", () => {
+      startBackgroundMusic();
+      currentStep += 1;
+      if (currentStep < steps.length) {
+        renderStep();
+      } else {
+        showChoice();
+      }
+    });
+
+    yesBtn?.addEventListener("click", () => {
+      startBackgroundMusic();
+      actionsEl.innerHTML = "";
+      emojiEl.textContent = finalState.emoji;
+      titleEl.textContent = finalState.title;
+      textEl.textContent = finalState.text;
+    });
+
+    noBtn?.addEventListener("mouseenter", moveNoButton);
+    noBtn?.addEventListener("click", moveNoButton);
+
+    function spawnFloaters() {
+      for (let i = 0; i < 14; i += 1) {
+        const floater = document.createElement("span");
+        floater.className = "floater";
+        floater.textContent = floatingEmojis[i % floatingEmojis.length];
+        floater.style.left = `${Math.random() * 100}%`;
+        floater.style.animationDuration = `${7 + Math.random() * 6}s`;
+        floater.style.animationDelay = `${Math.random() * 5}s`;
+        floatersEl.appendChild(floater);
+      }
+    }
+
+    renderStep();
+    spawnFloaters();
+  </script>
+</body>
+</html>
